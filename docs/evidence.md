@@ -522,3 +522,98 @@ FR-013.
 
 Limitation:
 Linux acceptance testing remains pending.
+
+### Step 27: Verify Backup Integrity Using SHA-256
+
+Environment:
+Windows Git Bash.
+
+Requirement:
+FR-014.
+
+Purpose:
+Verify that a previously created backup archive matches
+its saved SHA-256 checksum.
+
+Backup Archive:
+test-data/backups/appdata-20261226-090733.tar.gz
+
+Checksum File:
+test-data/backups/appdata-20261226-090733.tar.gz.sha256
+
+Verification Command:
+sha256sum -c test-data/backups/appdata-20261226-090733.tar.gz.sha256
+
+Actual Result:
+SHA-256 verification completed successfully.
+
+Exit Status:
+0
+
+Outcome:
+PASS - The backup archive matched its saved SHA-256 checksum.
+
+Limitation:
+This confirms checksum consistency but does not establish
+backup completeness or successful restoration.
+
+Linux acceptance testing remains pending.
+
+### Step 28: Test Backup Corruption Detection Using SHA-256
+
+Environment:
+Windows Git Bash (UCRT64).
+
+Requirement:
+FR-014.
+
+Purpose:
+Verify that SHA-256 checksum verification detects a deliberately
+modified backup archive and returns a nonzero exit status.
+
+Original Backup:
+test-data/backups/appdata-20261226-090733.tar.gz
+
+Test Copy:
+test-data/backups/appdata-corrupted-test.tar.gz
+
+Test Preparation:
+- Created a separate copy of the original backup archive.
+- Appended test data to the copied archive.
+- Preserved the original backup without modification.
+- Created a checksum file containing the original SHA-256
+  checksum but referencing the modified test copy.
+
+Verification Command:
+sha256sum -c test-data/backups/appdata-corrupted-test.tar.gz.sha256
+
+Expected Result:
+- Verification reports FAILED.
+- A checksum mismatch warning is displayed.
+- The command returns a nonzero exit status.
+
+Actual Result:
+test-data/backups/appdata-corrupted-test.tar.gz: FAILED
+sha256sum: WARNING: 1 computed checksum did NOT match
+
+Exit Status:
+1
+
+Outcome:
+PASS - SHA-256 verification detected the deliberately
+modified backup archive.
+
+The command returned exit status 1, confirming that
+the integrity verification failed as expected.
+
+Safety:
+The original backup archive was preserved.
+Only the separate test copy was intentionally modified.
+
+Limitation:
+This test confirms that SHA-256 verification detects
+a modified archive when compared against its original
+checksum.
+
+Integration into the backup module and Linux acceptance
+testing remain pending.
