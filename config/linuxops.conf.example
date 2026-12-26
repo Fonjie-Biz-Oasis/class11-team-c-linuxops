@@ -1,0 +1,7 @@
+# LinuxOps Example Configuration
+# Backup and Recovery settings
+# Maintainer: RuthIme
+
+BACKUP_SOURCE="/srv/linuxops-lab/appdata"
+BACKUP_DESTINATION="/srv/linuxops-lab/backups"
+BACKUP_RETENTION_DAYS=7

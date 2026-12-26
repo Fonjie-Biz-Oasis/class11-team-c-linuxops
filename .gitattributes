@@ -1,0 +1,10 @@
+# Keep Bash scripts compatible with Linux
+*.sh text eol=lf
+
+# Use LF for configuration and documentation
+*.conf text eol=lf
+*.example text eol=lf
+*.md text eol=lf
+
+# Use LF for test text files
+*.txt text eol=lf

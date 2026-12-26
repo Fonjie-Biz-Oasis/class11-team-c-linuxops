@@ -1,0 +1,524 @@
+# LinuxOps Project: Backup and Recovery Evidence
+
+**Project:** Class 11 Team C LinuxOps
+**Engineer:** RuthIme
+**Assigned Module:** Backup and Recovery
+**Feature Branch:** feature/backup-recovery
+
+## 1. Project Objective
+
+Develop a Bash-based Backup and Recovery module that integrates
+with the team's LinuxOps automation toolkit.
+
+The module must satisfy:
+
+- FR-013: Create timestamped backups.
+- FR-014: Verify backup integrity.
+- FR-015: Restore backups safely.
+- FR-016: Implement retention and scheduling.
+
+## 2. Development Environment
+
+- Operating System: Windows
+- Code Editor: Visual Studio Code
+- Terminal: Git Bash (UCRT64)
+- Version Control: Git
+- Repository: class11-team-c-linuxops
+
+## 3. Development Progress
+
+### Step 1: Clone the Team Repository
+
+Command:
+
+`git clone <TEAM_REPOSITORY_SSH_ADDRESS>`
+
+Purpose:
+
+Create a local copy of the team's existing GitHub repository.
+
+Result:
+
+Repository cloned successfully.
+
+### Step 2: Create the Feature Branch
+
+Command:
+
+`git switch -c feature/backup-recovery`
+
+Purpose:
+
+Create an independent branch for developing the Backup and Recovery module.
+
+Result:
+
+Successfully switched to feature/backup-recovery.
+
+### Step 3: Create the Module Directory
+
+Command:
+
+`mkdir -p modules`
+
+Purpose:
+
+Create a directory for the project's functional Bash modules.
+
+Result:
+
+Directory created successfully.
+
+### Step 4: Create the Documentation Directory
+
+Command:
+
+`mkdir -p docs`
+
+Purpose:
+
+Create a dedicated directory for project documentation and evidence.
+
+Result:
+
+Directory created successfully.
+
+### Step 5: Create the Evidence File
+
+Command:
+
+`touch docs/evidence.md`
+
+Purpose:
+
+Create a Markdown file to record development steps,
+commands, test results, and troubleshooting.
+
+Result:
+
+Evidence file created successfully.
+
+## 4. Backup and Recovery Implementation
+
+Not started.
+
+## 5. Test Evidence
+
+Not started.
+
+## 6. Problems Encountered and Solutions
+
+No implementation problems recorded yet.
+
+## 7. Lessons Learned
+
+- Git branches allow independent feature development.
+- Git tracks files rather than empty directories.
+- Markdown provides a readable format for documenting work.
+
+
+---------
+### Step 6: Initialize the Backup Module
+
+File: `modules/backup.sh`
+
+Purpose:
+
+Create the Bash script that will implement the Backup and Recovery requirements.
+
+The script begins with a Bash shebang and comments identifying its purpose, maintainer, and associated functional requirements.
+
+Result:
+
+Created and saved the initial script header.
+
+Status:
+
+Implementation in progress. Backup functionality has not yet been added or tested.
+
+--------
+### Step 8: Define Backup Configuration Variables
+
+File: `config/linuxops.conf.example`
+
+Settings:
+- `BACKUP_SOURCE`: Directory containing source data.
+- `BACKUP_DESTINATION`: Directory for backup archives.
+- `BACKUP_RETENTION_DAYS`: Number of days to retain backups.
+
+Purpose:
+Keep environment-specific paths and retention settings separate from the backup script.
+
+Requirements:
+FR-002, FR-013, FR-016.
+
+Result:
+Example configuration values added.
+
+Status:
+Configuration loading and backup functionality have not yet been implemented or tested.
+
+### Step 9: Validate Required Configuration Variables
+
+File: `modules/backup.sh`
+
+Purpose:
+Check that the required backup configuration variables are present.
+
+Variables:
+- BACKUP_SOURCE
+- BACKUP_DESTINATION
+- BACKUP_RETENTION_DAYS
+
+Bash concept:
+`${VARIABLE:?message}` reports an error if a required variable is unset or empty.
+
+Requirements:
+FR-002, FR-013, FR-016.
+
+Result:
+Added required-variable validation statements.
+
+Status:
+Not yet tested. Shared configuration loading and directory validation remain to be implemented.
+### Step 10: Validate Backup Source Directory
+
+File: `modules/backup.sh`
+
+Purpose:
+Prevent backup attempts when the configured source directory is missing or invalid.
+
+Implementation:
+Uses Bash's `-d` directory test, prints an error to standard error, and exits with status 1.
+
+Requirement:
+FR-013.
+
+Result:
+Source directory validation added.
+
+Status:
+Syntax checked. Functional behavior not yet tested.
+### Step 11: Validate Backup Destination Directory
+
+File: `modules/backup.sh`
+
+Purpose:
+Prevent backup creation when the configured destination directory does not exist.
+
+Implementation:
+Uses Bash's `-d` directory test, prints an error to standard error, and exits with status 1.
+
+Requirement:
+FR-013.
+
+Result:
+Destination directory validation added.
+
+Status:
+Syntax checked. Functional behavior not yet tested.
+### Step 12: Generate Backup Timestamp
+
+File: `modules/backup.sh`
+
+Purpose:
+Generate a date-and-time value for naming backup archives.
+
+Implementation:
+Uses Bash command substitution with the `date` command.
+
+Requirement:
+FR-013.
+
+Status:
+Timestamp generation added. Backup archive creation not yet implemented.
+### Step 13: Define Backup Archive Filename
+
+File: `modules/backup.sh`
+
+Purpose:
+Create a descriptive filename containing the backup timestamp.
+
+Implementation:
+Uses the BACKUP_TIMESTAMP variable and the .tar.gz extension.
+
+Requirement:
+FR-013.
+
+Status:
+Filename generation added. Archive creation and filename
+collision protection have not yet been implemented or tested.
+### Step 15: Check for Existing Backup Archives
+
+File: `modules/backup.sh`
+
+Purpose:
+Detect an existing archive path before attempting backup creation.
+
+Implementation:
+Uses Bash conditional tests to detect existing files and symbolic links.
+
+Requirement:
+FR-013 and technical safeguards.
+
+Status:
+Initial collision check added.
+Atomic overwrite protection and functional testing remain pending.
+### Step 16: Enable Bash No-Clobber Protection
+
+File: `modules/backup.sh`
+
+Purpose:
+Prepare the backup module to protect existing archive files
+from accidental overwriting.
+
+Implementation:
+Enabled Bash's noclobber option using `set -C`.
+
+Requirement:
+FR-013 and technical safeguards.
+
+Status:
+No-clobber option added.
+Protected archive creation and functional testing remain pending.
+### Step 17: Implement Compressed Backup Creation
+
+File: `modules/backup.sh`
+
+Purpose:
+Create a timestamped, gzip-compressed archive of the
+configured backup source directory.
+
+Implementation:
+Uses tar with standard output redirection and Bash noclobber
+protection to avoid overwriting existing regular files.
+
+Requirement:
+FR-013.
+
+Status:
+Archive creation code added.
+Functional testing, incomplete-archive cleanup, and archive
+verification remain pending.
+### Step 18: Add Failed-Backup Cleanup
+
+File: `modules/backup.sh`
+
+Purpose:
+Remove incomplete backup archives when archive creation fails.
+
+Implementation:
+Adds a failure-handling branch that checks for a regular
+non-symlink archive file before attempting removal.
+
+Requirement:
+FR-013 and technical safeguards.
+
+Status:
+Initial cleanup logic added.
+Ownership-safe cleanup and functional testing remain pending.
+### Step 19: Prepare Local Backup Test Directories
+
+Environment:
+Windows Git Bash.
+
+Commands:
+- pwd
+- mkdir -p test-data/source test-data/backups
+- ls -l test-data/
+
+Purpose:
+Create isolated test directories for initial backup testing.
+
+Requirement:
+FR-013.
+
+Status:
+Local test environment prepared.
+Functional backup execution and Linux acceptance testing remain pending.
+### Step 21: Prepare Local Backup Configuration
+
+Environment:
+Windows Git Bash.
+
+Files:
+- config/linuxops.conf
+- .gitignore
+
+Purpose:
+Configure local test source and destination directories
+without modifying the shared example configuration.
+
+Settings:
+- BACKUP_SOURCE=test-data/source
+- BACKUP_DESTINATION=test-data/backups
+- BACKUP_RETENTION_DAYS=7
+
+Requirement:
+FR-002 and FR-013.
+
+Status:
+Local test configuration prepared.
+Configuration loading and functional backup execution remain pending.
+### Step 23: Verify Backup Archive Contents
+
+Environment:
+Windows Git Bash.
+
+Command:
+tar -tzf test-data/backups/*.tar.gz
+
+Purpose:
+Inspect the compressed backup archive without extracting it.
+
+Expected files:
+- source/file1.txt
+- source/file2.txt
+- source/folder with spaces/file3.txt
+
+Requirement:
+FR-013.
+
+Status:
+Archive contents listed successfully. All three expected
+test files were present. Linux acceptance testing remains pending.
+
+Actual Test Result:
+
+Backup archive:
+appdata-20261226-090733.tar.gz
+
+Archive size:
+269 bytes
+
+Archive contents:
+- source/
+- source/file1.txt
+- source/file2.txt
+- source/folder with spaces/
+- source/folder with spaces/file3.txt
+
+Outcome:
+PASS - All three expected test files were found inside
+the compressed backup archive.
+
+Environment:
+Windows Git Bash.
+
+Limitation:
+Archive contents were listed successfully, but file integrity
+and Linux acceptance testing have not yet been completed.
+
+### Step 24: Test Repeated Backup Execution
+
+Environment:
+Windows Git Bash.
+
+Commands:
+- ls -lh test-data/backups/
+- bash modules/backup.sh
+- ls -lh test-data/backups/
+
+Purpose:
+Confirm that repeated execution creates a new timestamped
+archive without removing the previous backup.
+
+Requirement:
+FR-013.
+
+Expected Result:
+Two separate backup archives should exist after the second run.
+
+Actual Result:
+
+First archive:
+appdata-20261226-090733.tar.gz
+Size: 269 bytes
+
+Second archive:
+appdata-20261226-092202.tar.gz
+Size: 269 bytes
+
+Outcome:
+PASS - The second backup was created successfully.
+Both timestamped archives exist in the destination directory.
+
+Limitation:
+Linux acceptance testing and archive integrity comparison
+remain pending.
+
+### Step 25: Test Missing Backup Source Directory
+
+Environment:
+Windows Git Bash.
+
+Purpose:
+Verify that the backup script rejects a nonexistent source directory.
+
+Test Command:
+export BACKUP_SOURCE="test-data/does-not-exist"
+bash modules/backup.sh
+echo $?
+
+Expected Result:
+- Clear error message identifying the missing source directory.
+- Nonzero exit status.
+- No backup archive created.
+
+Actual Result:
+The script displayed:
+ERROR: Backup source directory does not exist: test-data/does-not-exist
+
+Exit Status:
+1
+
+Outcome:
+PASS - The script correctly rejected the nonexistent source directory
+and stopped with a nonzero exit status.
+
+Recovery:
+Restored BACKUP_SOURCE to test-data/source using config/linuxops.conf.
+
+Requirement:
+FR-013.
+
+Limitation:
+Linux acceptance testing remains pending.
+
+### Step 26: Test Missing Backup Destination
+
+Environment:
+Windows Git Bash.
+
+Purpose:
+Verify that the backup script rejects a nonexistent destination directory.
+
+Test Commands:
+- export BACKUP_DESTINATION="test-data/missing-backups"
+- bash modules/backup.sh
+- echo $?
+
+Expected Result:
+- Clear error message identifying the missing destination.
+- Nonzero exit status.
+- No new backup archive created.
+
+Actual Result:
+The script displayed:
+ERROR: Backup destination directory does not exist: test-data/missing-backups
+
+Exit Status:
+1
+
+Outcome:
+PASS - The script correctly rejected the nonexistent destination
+directory and stopped with a nonzero exit status.
+
+Recovery:
+Restored BACKUP_DESTINATION to test-data/backups using config/linuxops.conf.
+
+Requirement:
+FR-013.
+
+Limitation:
+Linux acceptance testing remains pending.
