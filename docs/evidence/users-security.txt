@@ -1,0 +1,1 @@
+User lab_frank is not allowed to run sudo on linuxops-lab.

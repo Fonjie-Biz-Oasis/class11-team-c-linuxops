@@ -1,0 +1,1 @@
+uid=1006(lab_frank) gid=1002(labusers) groups=1002(labusers)
