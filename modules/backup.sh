@@ -29,11 +29,46 @@ if [[ -e "$BACKUP_ARCHIVE" || -L "$BACKUP_ARCHIVE" ]]; then
 fi
 # Prevent output redirection from overwriting an existing file.
 set -C
+
+# Create a unique temporary archive in the backup destination.
+BACKUP_TEMP_ARCHIVE="$(mktemp "${BACKUP_DESTINATION%/}/.appdata-temp-XXXXXXXX")" || {
+    printf 'ERROR: Could not create temporary backup archive.\n' >&2
+    exit 1
+}
+
 # Create the compressed backup archive safely.
 if tar -czf - -C "$(dirname "$BACKUP_SOURCE")" \
-    "$(basename "$BACKUP_SOURCE")" > "$BACKUP_ARCHIVE"; then
-    printf 'SUCCESS: Backup created: %s\n' "$BACKUP_ARCHIVE"
+    "$(basename "$BACKUP_SOURCE")" >| "$BACKUP_TEMP_ARCHIVE"; then
+
+    # Publish the completed archive without overwriting an existing file.
+    if ln -- "$BACKUP_TEMP_ARCHIVE" "$BACKUP_ARCHIVE"; then
+
+        # Remove the temporary filename after successful publication.
+        if rm -- "$BACKUP_TEMP_ARCHIVE"; then
+            printf 'SUCCESS: Backup created: %s\n' "$BACKUP_ARCHIVE"
+        else
+            printf 'ERROR: Backup published, but temporary archive cleanup failed: %s\n' "$BACKUP_TEMP_ARCHIVE" >&2
+            exit 1
+        fi
+
+    else
+        printf 'ERROR: Could not publish backup archive: %s\n' "$BACKUP_ARCHIVE" >&2
+
+        # Clean up the unpublished temporary archive.
+        if [[ -f "$BACKUP_TEMP_ARCHIVE" && ! -L "$BACKUP_TEMP_ARCHIVE" ]]; then
+            rm -- "$BACKUP_TEMP_ARCHIVE"
+        fi
+
+        exit 1
+    fi
+
 else
-    printf 'ERROR: Backup creation failed. Inspect the destination for an incomplete archive.\n' >&2
+    printf 'ERROR: Backup creation failed. Removing incomplete temporary archive.\n' >&2
+
+    # Remove only the temporary archive created by this operation.
+    if [[ -f "$BACKUP_TEMP_ARCHIVE" && ! -L "$BACKUP_TEMP_ARCHIVE" ]]; then
+        rm -- "$BACKUP_TEMP_ARCHIVE"
+    fi
+
     exit 1
 fi

@@ -617,3 +617,103 @@ checksum.
 
 Integration into the backup module and Linux acceptance
 testing remain pending.
+
+### Step 29: Test Safe Backup Publication and Incomplete-Archive Cleanup
+Environment:
+Windows Git Bash (UCRT64).
+
+
+Requirement:
+FR-013.
+
+Purpose:
+Verify that the backup module safely publishes a completed
+temporary archive and removes incomplete temporary archives
+when backup creation fails.
+
+Test 1: Successful Backup Publication
+
+Command:
+bash modules/backup.sh
+
+Test Configuration:
+BACKUP_SOURCE=test-data/source
+BACKUP_DESTINATION=test-data/backups
+BACKUP_RETENTION_DAYS=7
+
+Expected Result:
+- Temporary archive created.
+- Compressed backup successfully generated.
+- Final timestamped archive published.
+- Temporary filename removed.
+- Existing backup archives preserved.
+
+Actual Result:
+SUCCESS: Backup created: test-data/backups/appdata-20261228-070423.tar.gz
+
+Final Archive:
+appdata-20261228-070423.tar.gz
+
+Archive Size:
+269 bytes
+
+Archive Contents:
+- source/
+- source/file1.txt
+- source/file2.txt
+- source/folder with spaces/
+- source/folder with spaces/file3.txt
+
+Outcome:
+PASS - The backup was successfully published under its
+final timestamped filename.
+
+The temporary filename was removed, and previous backup
+archives remained present.
+
+Test 2: Simulated Archive Creation Failure
+
+Test Configuration:
+BACKUP_SOURCE=test-data/failure-test/source
+BACKUP_DESTINATION=test-data/failure-test/backups
+BACKUP_RETENTION_DAYS=7
+
+Test Method:
+Used an exported Bash function named tar to simulate
+a partial archive write followed by exit status 1.
+
+The real tar utility was not modified.
+
+Expected Result:
+- Backup creation failure detected.
+- Clear error message displayed.
+- Incomplete temporary archive removed.
+- No final archive published.
+- Nonzero exit status returned.
+
+Actual Result:
+ERROR: Backup creation failed. Removing incomplete temporary archive.
+
+Exit Status:
+1
+
+Destination Inspection:
+The isolated backup destination contained only:
+- .
+- ..
+
+Outcome:
+PASS - The simulated archive failure was detected.
+
+The incomplete temporary archive was removed.
+No final backup archive was published.
+
+Safety:
+The failure test used isolated test directories.
+Existing backup archives were not modified.
+
+Limitations:
+- Failure testing used a simulated tar failure.
+- Actual filesystem and permission failures remain untested.
+- Linux acceptance testing remains pending.
+- FR-014 automatic integrity verification remains pending.
