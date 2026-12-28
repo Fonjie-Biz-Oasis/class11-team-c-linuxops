@@ -106,6 +106,66 @@ user_create() {
     fi
 }
 
+# Lock user function
+user_lock() {
+    local name="${1:-}"
+    local account_info
+    local expires
+    local password_status
+
+    # Validate username
+    if ! validate_username "$name"; then
+        log ERROR "$MODULE" "Invalid username"
+        return "$EXIT_USAGE"
+    fi
+
+    # Check whether user exists
+    if ! id "$name" &>/dev/null; then
+        log ERROR "$MODULE" "User '$name' does not exist"
+        return "$EXIT_CRIT"
+    fi
+
+    # Check account expiration
+    if ! account_info=$(sudo env LC_ALL=C chage -l "$name"); then
+        log ERROR "$MODULE" "Unable to check account status"
+        return "$EXIT_CRIT"
+    fi
+
+    expires=$(printf '%s\n' "$account_info" |
+        awk -F': *' '/^Account expires/ {print $2}')
+
+    # Check password status
+    if ! password_status=$(sudo env LC_ALL=C passwd -S "$name"); then
+        log ERROR "$MODULE" "Unable to check password status"
+        return "$EXIT_CRIT"
+    fi
+
+    password_status=$(awk '{print $2}' <<< "$password_status")
+
+    # Prevent repeated locking
+    if [[ "$expires" == "Jan 02, 1970" &&
+          "$password_status" == "L" ]]; then
+        log INFO "$MODULE" "User '$name' already locked"
+        return "$EXIT_OK"
+    fi
+
+    # Ask for confirmation
+    if ! confirm "Lock account '$name'?"; then
+        log INFO "$MODULE" "Operation cancelled"
+        return "$EXIT_WARN"
+    fi
+
+    # Lock and expire account
+    if sudo usermod --lock --expiredate 1 "$name"; then
+        log OK "$MODULE" "Locked and expired account '$name'"
+        return "$EXIT_OK"
+    else
+        log ERROR "$MODULE" "Failed to lock user '$name'"
+        return "$EXIT_CRIT"
+    fi
+}
+
+# Main function
 # Main function
 users_main() {
     local sub="${1:-}"
@@ -121,8 +181,22 @@ users_main() {
 
             user_create "$@"
             ;;
+
+        lock)
+            shift
+
+            if [[ $# -ne 1 ]]; then
+                echo "Usage: users.sh lock <username>"
+                return "$EXIT_USAGE"
+            fi
+
+            user_lock "$@"
+            ;;
+
         *)
-            echo "Usage: users.sh create <username> [group]"
+            echo "Usage:"
+            echo "  users.sh create <username> [group]"
+            echo "  users.sh lock <username>"
             return "$EXIT_USAGE"
             ;;
     esac
