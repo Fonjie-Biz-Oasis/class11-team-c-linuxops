@@ -8,6 +8,74 @@
 set -euo pipefail
 
 export LC_ALL=C
+# Load monitoring configuration
+load_monitoring_config() {
+    local config_file="${LINUXOPS_CONFIG:-}"
+    local key value
+
+    if [[ -z "$config_file" || ! -r "$config_file" ]]; then
+        echo "ERROR: Configuration file missing or unreadable" >&2
+        return 78
+    fi
+
+    while IFS='=' read -r key value || [[ -n "$key" ]]; do
+        case "$key" in
+            CPU_WARNING|CPU_CRITICAL|\
+            MEMORY_WARNING|MEMORY_CRITICAL|\
+            DISK_WARNING|DISK_CRITICAL)
+                printf -v "$key" '%s' "$value"
+                ;;
+        esac
+    done < "$config_file"
+}
+
+load_monitoring_config || exit 78
+# Validate monitoring thresholds
+validate_thresholds() {
+    local resource="$1"
+    local warning="$2"
+    local critical="$3"
+
+    if [[ ! "$warning" =~ ^(0|[1-9][0-9]{0,2})$ ||
+          ! "$critical" =~ ^(0|[1-9][0-9]{0,2})$ ]]; then
+        echo "ERROR: Invalid or missing $resource thresholds" >&2
+        return 78
+    fi
+
+    if (( warning > 100 || critical > 100 ||
+          warning >= critical )); then
+        echo "ERROR: Invalid $resource threshold range" >&2
+        return 78
+    fi
+}
+
+validate_thresholds CPU \
+    "${CPU_WARNING:-}" "${CPU_CRITICAL:-}" || exit 78
+
+validate_thresholds MEMORY \
+    "${MEMORY_WARNING:-}" "${MEMORY_CRITICAL:-}" || exit 78
+
+validate_thresholds DISK \
+    "${DISK_WARNING:-}" "${DISK_CRITICAL:-}" || exit 78
+    # Classify resource health
+classify_health() {
+    local usage="$1"
+    local warning="$2"
+    local critical="$3"
+
+    awk -v usage="$usage" \
+        -v warning="$warning" \
+        -v critical="$critical" '
+        BEGIN {
+            if (usage >= critical)
+                print "CRITICAL"
+            else if (usage >= warning)
+                print "WARNING"
+            else
+                print "OK"
+        }
+    '
+}
 
 echo "================================="
 echo "     LinuxOps Health Monitor"
@@ -80,3 +148,57 @@ else
     echo "ERROR: Unable to collect disk usage" >&2
     exit 1
 fi
+# Classify actual resource usage
+cpu_status=$(classify_health \
+    "$cpu_usage" "$CPU_WARNING" "$CPU_CRITICAL")
+
+memory_status=$(classify_health \
+    "$memory_usage" "$MEMORY_WARNING" "$MEMORY_CRITICAL")
+
+disk_status=$(classify_health \
+    "$disk_usage" "$DISK_WARNING" "$DISK_CRITICAL")
+
+# Display resource health status
+echo "--------------------------------"
+echo "Resource Health Status"
+echo "--------------------------------"
+echo "CPU Status: $cpu_status"
+echo "Memory Status: $memory_status"
+echo "Disk Status: $disk_status"
+# Display recommended actions
+recommend_action() {
+    local resource="$1"
+    local status="$2"
+
+    case "$resource:$status" in
+        CPU:WARNING)
+            echo "CPU: Check running processes using top."
+            ;;
+        CPU:CRITICAL)
+            echo "CPU: Investigate high CPU usage immediately."
+            ;;
+        Memory:WARNING)
+            echo "Memory: Check memory-intensive processes."
+            ;;
+        Memory:CRITICAL)
+            echo "Memory: Investigate memory pressure immediately."
+            ;;
+        Disk:WARNING)
+            echo "Disk: Review unnecessary files and logs."
+            ;;
+        Disk:CRITICAL)
+            echo "Disk: Free disk space immediately and safely."
+            ;;
+        *:OK)
+            echo "$resource: No action required."
+            ;;
+    esac
+}
+# Display recommendations for each resource
+echo "--------------------------------"
+echo "Recommended Actions"
+echo "--------------------------------"
+
+recommend_action "CPU" "$cpu_status"
+recommend_action "Memory" "$memory_status"
+recommend_action "Disk" "$disk_status"
