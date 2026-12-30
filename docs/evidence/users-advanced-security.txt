@@ -1,0 +1,11 @@
+]633;E;id lab_test09;ccca542a-760b-46f8-80eb-9caee8c190bc]633;Cuid=1002(lab_test09) gid=1001(labusers) groups=1001(labusers)
+labusers
+lab_test09 L 2026-12-30 0 99999 7 -1
+Last password change					: Dec 30, 2026
+Password expires					: never
+Password inactive					: never
+Account expires						: Jan 02, 1970
+Minimum number of days between password change		: 0
+Maximum number of days between password change		: 99999
+Number of days of warning before password expires	: 7
+User lab_test09 is not allowed to run sudo on linuxops-local.
