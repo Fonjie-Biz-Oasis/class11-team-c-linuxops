@@ -1,0 +1,15 @@
+================================
+LinuxOps User Management Tests
+================================
+[PASS] Bash syntax check
+[PASS] ShellCheck
+[PASS] Reject invalid username
+[PASS] Reject unauthorized group
+[PASS] Handle duplicate account
+[PASS] Reject nonexistent account
+[PASS] Handle already locked account
+[PASS] Reject missing arguments
+================================
+Passed: 8
+Failed: 0
+================================

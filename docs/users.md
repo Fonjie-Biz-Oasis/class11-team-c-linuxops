@@ -84,3 +84,22 @@ Total failed: 0
 - Account locking does not terminate existing sessions.
 - Additional account-state and audit-log tests are pending.
 - This module is intended for authorized lab accounts only.
+
+
+## Local Ubuntu Verification
+
+Environment: Ubuntu Server (linuxops-local)
+
+| Security check | Result |
+|---|---|
+| Account expiration | PASS |
+| No unauthorized sudo privileges | PASS |
+| Audit logging | PASS |
+| Automated tests | 8 passed, 0 failed |
+
+## Test Evidence
+
+- [Automated test results](evidence/users-test-results.txt)
+- [Audit log](evidence/users-audit.log)
+
+The user management module was successfully tested on a local Ubuntu virtual machine. Shared team integration and additional automated account-state and audit-log tests remain pending.
