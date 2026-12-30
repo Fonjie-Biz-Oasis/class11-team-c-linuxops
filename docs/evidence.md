@@ -781,3 +781,344 @@ included in the project commit.
 
 **Conclusion:** FR-014 integration was started, but the implementation
 remains incomplete. No claim of functional acceptance is made.
+
+## Step 31: FR-014 Automatic SHA-256 Functional Testing
+
+**Maintainer:** RuthIme
+**Branch:** feature/backup-recovery
+**Status:** Initial functional tests passed; additional testing pending
+
+### Objective
+
+Validate automatic SHA-256 checksum generation and verification
+in `modules/backup.sh`.
+
+### Test Environment
+
+- Windows Git Bash (UCRT64)
+- Isolated test directory: `test-data/fr014-test/`
+- Backup source: `test-data/fr014-test/source/`
+- Backup destination: `test-data/fr014-test/backups/`
+- Retention configuration: 7 days
+
+### Test 1: Bash Syntax Validation
+
+Command:
+
+    bash -n modules/backup.sh
+
+Result: PASS
+
+No syntax errors were reported.
+
+### Test 2: Git Whitespace Validation
+
+Command:
+
+    git diff --check
+
+Result: PASS
+
+No whitespace errors were reported.
+
+### Test 3: Automatic Backup Creation and Integrity Verification
+
+Command:
+
+    bash modules/backup.sh
+
+Generated archive:
+
+    appdata-20261229-055731.tar.gz
+
+Generated checksum:
+
+    appdata-20261229-055731.tar.gz.sha256
+
+Result:
+
+    appdata-20261229-055731.tar.gz: OK
+    SUCCESS: Backup created and integrity verified.
+
+Test result: PASS
+
+### Test 4: Independent Checksum Verification
+
+Command:
+
+    sha256sum -c test-data/fr014-test/backups/appdata-20261229-055731.tar.gz.sha256
+
+Result:
+
+    appdata-20261229-055731.tar.gz: OK
+
+Test result: PASS
+
+### Test 5: Corruption Detection
+
+Created a separate copy of the successful archive:
+
+    appdata-corrupted-test.tar.gz
+
+Generated a matching checksum file before modifying the copy.
+
+Appended test data to the copied archive to simulate corruption.
+
+Verification command:
+
+    sha256sum -c test-data/fr014-test/backups/appdata-corrupted-test.tar.gz.sha256
+
+Result:
+
+    appdata-corrupted-test.tar.gz: FAILED
+    sha256sum: WARNING: 1 computed checksum did NOT match
+
+Test result: PASS
+
+The checksum verification detected the deliberately modified archive.
+
+### Remaining Tests
+
+1. Existing backup and checksum protection.
+2. Temporary-file cleanup after failures.
+3. Checksum generation and publication failure handling.
+4. Archive and checksum consistency after partial failure.
+5. Linux acceptance testing.
+
+### Conclusion
+
+FR-014 automatic checksum generation and verification passed
+the initial isolated functional tests.
+
+The deliberately corrupted archive was successfully detected.
+
+FR-014 remains in progress until additional failure scenarios
+and Linux acceptance testing are completed.
+
+## Step 32: Test Backup Filename-Collision Protection
+
+**Maintainer:** RuthIme
+**Requirements:** FR-013, FR-014
+**Environment:** Windows Git Bash (UCRT64)
+**Status:** PASS
+
+### Objective
+
+Verify that an existing backup archive is not overwritten when a
+second backup operation generates the same timestamped filename.
+
+### Test Method
+
+Created an isolated mock `date` command returning:
+
+    20261229-200000
+
+Used the mock only for the controlled backup execution.
+
+### First Execution
+
+Command:
+
+    PATH="$PWD/test-data/fr014-test/mock-bin:$PATH" bash modules/backup.sh
+
+Result:
+
+    SUCCESS: Backup created and integrity verified.
+
+Generated archive:
+
+    appdata-20261229-200000.tar.gz
+
+### Repeat Execution
+
+Executed the same command again.
+
+Result:
+
+    ERROR: Backup archive already exists
+    Exit status: 1
+
+### Integrity Check After Rejected Execution
+
+Command:
+
+    sha256sum -c test-data/fr014-test/backups/appdata-20261229-200000.tar.gz.sha256
+
+Result:
+
+    appdata-20261229-200000.tar.gz: OK
+
+### Conclusion
+
+The backup script rejected a filename collision without overwriting
+the existing archive.
+
+The original archive remained valid after the rejected operation.
+
+Linux acceptance testing remains pending.
+
+## Step 33: Test Archive Creation Failure and Temporary-File Cleanup
+
+**Maintainer:** RuthIme
+**Requirements:** FR-013, FR-014
+**Environment:** Windows Git Bash (UCRT64)
+**Status:** PASS
+
+### Objective
+
+Verify that the backup script detects archive creation failures,
+returns a nonzero exit status, and removes incomplete temporary files.
+
+### Test Method
+
+Created a test-only replacement for `tar` in:
+
+    test-data/fr014-test/failure-bin/tar
+
+The mock command printed:
+
+    SIMULATED TAR FAILURE
+
+and returned exit status 1.
+
+### Failure Test
+
+Command:
+
+    PATH="$PWD/test-data/fr014-test/failure-bin:$PATH" bash modules/backup.sh
+
+Result:
+
+    SIMULATED TAR FAILURE
+    ERROR: Backup archive creation failed.
+    Backup exit status: 1
+
+### Temporary Archive Cleanup
+
+Command:
+
+    find test-data/fr014-test/backups -maxdepth 1 -type f -name '.appdata-temp-*' -print
+
+Result: No matching files found.
+
+### Temporary Checksum Cleanup
+
+Command:
+
+    find test-data/fr014-test/backups -maxdepth 1 -type f -name '.appdata-sha256-temp-*' -print
+
+Result: No matching files found.
+
+### Conclusion
+
+The backup script detected the simulated archive creation failure,
+reported a nonzero exit status, and left no matching temporary files
+in the isolated backup directory.
+
+Additional failure scenarios and Linux acceptance testing remain pending.
+
+## Step 34: Test Missing Backup Archive Detection
+
+**Maintainer:** RuthIme
+**Requirement:** FR-014
+**Environment:** Windows Git Bash (UCRT64)
+**Status:** PASS (manual checksum verification)
+
+### Objective
+
+Confirm that SHA-256 verification detects a missing backup archive
+and returns a nonzero exit status.
+
+### Test Method
+
+Created a checksum test record referencing a nonexistent archive:
+
+    missing-backup.tar.gz
+
+### Verification Command
+
+    sha256sum -c test-data/fr014-test/backups/missing-backup.tar.gz.sha256
+
+### Result
+
+    No such file or directory
+    FAILED open or read
+    sha256sum: WARNING: 1 listed file could not be read
+    Verification exit status: 1
+
+### Conclusion
+
+Manual SHA-256 verification correctly detected the missing archive
+and returned a nonzero exit status.
+
+Integrated verification and Linux acceptance testing remain pending.
+
+## Step 35: Test Checksum Publication Failure and Partial Backup Handling
+
+**Maintainer:** RuthIme
+**Requirements:** FR-013, FR-014
+**Environment:** Windows Git Bash (UCRT64)
+**Status:** PASS with documented limitation
+
+### Objective
+
+Verify that checksum publication failure is detected, temporary files
+are cleaned up, and an incomplete published archive is reported.
+
+### Test Method
+
+Created a test-only replacement for `ln` in:
+
+    test-data/fr014-test/ln-failure-bin/ln
+
+The mock allowed archive publication but deliberately rejected
+checksum publication.
+
+### Failure Test
+
+Command:
+
+    PATH="$PWD/test-data/fr014-test/ln-failure-bin:$PATH" bash modules/backup.sh
+
+Observed behavior:
+
+    SIMULATED CHECKSUM PUBLICATION FAILURE
+    ERROR: Checksum publication failed.
+    WARNING: Archive was published without a verified checksum.
+    WARNING: Incomplete backup archive remains at: ...
+
+The script returned a nonzero exit status.
+
+### Partial Backup Evidence
+
+Published archive:
+
+    appdata-20261229-205502.tar.gz
+
+No corresponding published `.sha256` file was found.
+
+### Temporary-File Cleanup
+
+Commands:
+
+    find test-data/fr014-test/backups -maxdepth 1 -type f -name '.appdata-temp-*' -print
+
+    find test-data/fr014-test/backups -maxdepth 1 -type f -name '.appdata-sha256-temp-*' -print
+
+Result: No matching temporary files found.
+
+### Known Limitation
+
+Archive publication and checksum publication are separate operations.
+
+If checksum publication fails, the archive may remain without a
+corresponding checksum file.
+
+Such an archive must be treated as incomplete and unverified.
+
+### Conclusion
+
+The script detected the simulated checksum-publication failure,
+preserved the incomplete archive, and cleaned up temporary files.
+
+Linux acceptance testing and integrated toolkit verification remain pending.
