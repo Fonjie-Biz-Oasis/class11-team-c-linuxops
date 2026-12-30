@@ -1,0 +1,5 @@
+# Local LinuxOps configuration
+/config/linuxops.conf
+
+# Generated backup archives
+/test-data/backups/
