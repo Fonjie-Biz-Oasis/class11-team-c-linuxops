@@ -79,10 +79,11 @@ Total failed: 0
 
 ## Limitations
 
-- Tests currently depend on prepared lab accounts.
+- Basic tests depend on prepared lab accounts.
+
 - Shared team configuration integration is pending.
 - Account locking does not terminate existing sessions.
-- Additional account-state and audit-log tests are pending.
+- Further integration testing may be required.
 - This module is intended for authorized lab accounts only.
 
 
@@ -92,14 +93,47 @@ Environment: Ubuntu Server (linuxops-local)
 
 | Security check | Result |
 |---|---|
+| Approved user creation | PASS |
+| Approved group membership | PASS |
+| Duplicate account prevention | PASS |
+| Account locking | PASS |
 | Account expiration | PASS |
+| Repeated account locking | PASS |
 | No unauthorized sudo privileges | PASS |
 | Audit logging | PASS |
-| Automated tests | 8 passed, 0 failed |
+| Initial sensitive-information screening | PASS |
+| Automatic test account cleanup | PASS |
+| Bash syntax validation | PASS |
+| ShellCheck (SC2329 excluded) | PASS |
+| Basic automated tests | 8 passed, 0 failed |
+| Advanced automated tests | 7 passed, 0 failed |
+
+## Running Automated Tests
+
+Run the basic tests:
+
+    bash tests/test_users.sh
+
+Run the advanced tests:
+
+    bash tests/test_users_advanced.sh
 
 ## Test Evidence
 
-- [Automated test results](evidence/users-test-results.txt)
+- [Basic automated test results](evidence/users-test-results.txt)
+- [Advanced automated test results](evidence/users-advanced-tests.txt)
 - [Audit log](evidence/users-audit.log)
 
-The user management module was successfully tested on a local Ubuntu virtual machine. Shared team integration and additional automated account-state and audit-log tests remain pending.
+## Conclusion
+
+The user management module was successfully tested
+on a local Ubuntu virtual machine.
+
+Functional requirements FR-006, FR-007, FR-008
+and FR-009 have passed local functional testing.
+
+A total of 15 basic and advanced test cases passed
+with zero failures in the recorded test runs.
+
+Final audit implementation review, team integration
+and approval remain pending.
