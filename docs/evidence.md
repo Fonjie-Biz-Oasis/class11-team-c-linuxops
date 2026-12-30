@@ -717,3 +717,67 @@ Limitations:
 - Actual filesystem and permission failures remain untested.
 - Linux acceptance testing remains pending.
 - FR-014 automatic integrity verification remains pending.
+
+## Step 30: FR-014 Automatic SHA-256 Integration and Recovery Work
+
+**Maintainer:** RuthIme  
+**Branch:** feature/backup-recovery  
+**Status:** In progress; functional testing pending
+
+### Objective
+
+Integrate automatic SHA-256 checksum generation and verification into
+`modules/backup.sh` while preserving the existing FR-013 backup safety controls.
+
+### Work Performed
+
+1. Reviewed the existing backup script and confirmed the FR-013 publication
+   and cleanup structure.
+2. Added the `BACKUP_CHECKSUM` variable to define the checksum filename.
+3. Added protection against existing checksum paths.
+4. Added temporary checksum file creation using `mktemp`.
+5. Implemented initial SHA-256 checksum generation using `sha256sum`.
+6. Added automatic checksum verification using `sha256sum -c`.
+7. Added checksum publication using a hard link.
+8. Added temporary checksum cleanup for several failure scenarios.
+9. Performed repeated Bash syntax checks using `bash -n`.
+10. Checked Git whitespace errors using `git diff --check`.
+
+### Issue Encountered
+
+VS Code became unresponsive during editing.
+
+After reopening the workspace, inspection showed that part of the
+FR-014 checksum integration code was missing.
+
+A subsequent syntax check identified an unexpected `then` on line 2.
+The accidental line was removed, and Bash syntax validation passed.
+
+### Recovery Actions
+
+Created local recovery copies:
+
+- `modules/backup.sh.recovery-copy`
+- `modules/backup.sh.fr014-work-in-progress`
+
+These files are temporary recovery references and must not be
+included in the project commit.
+
+### Verification Results
+
+- Bash syntax validation: PASS after recovery.
+- Git whitespace check: PASS before the editor freeze.
+- FR-014 functional testing: NOT PERFORMED.
+- Linux acceptance testing: PENDING.
+
+### Remaining Work
+
+1. Restore a clean FR-013 baseline.
+2. Rebuild the FR-014 checksum integration.
+3. Review checksum failure cleanup and archive consistency.
+4. Perform positive and negative functional tests.
+5. Complete Linux acceptance testing.
+6. Review and commit the completed implementation.
+
+**Conclusion:** FR-014 integration was started, but the implementation
+remains incomplete. No claim of functional acceptance is made.
