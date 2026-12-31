@@ -1,0 +1,44 @@
+== 1. Arguments checked BEFORE the config (missing config must still give 64)
+PASS  users (no action)                                          exit=64
+PASS  users invalid-action                                       exit=64
+PASS  health unexpected-argument                                 exit=64
+PASS  users create (no name)                                     exit=64
+PASS  users lock a b (too many)                                  exit=64
+PASS  backup verify (no archive)                                 exit=64
+PASS  services restart (no name)                                 exit=64
+PASS  logs (no action)                                           exit=64
+PASS  restore (no archive)                                       exit=64
+PASS  valid shape + missing config                               exit=78
+== 2. Only documented config keys
+PASS  EXIT_OK=99 refused                                         exit=78
+PASS  ASSUME_YES=1 refused                                       exit=78
+PASS  PATH=/tmp refused                                          exit=78
+== 3. require_int with a missing setting
+PASS  require_int on unset key -> 78                             exit=78
+== 4. Malformed line
+PASS  line without '=' refused                                   exit=78
+== 5. Config path is a folder
+PASS  directory as config -> 78                                  exit=78
+== 6. Unwritable log: one warning, no raw Bash error, still works
+PASS  single warning, exit=0
+== 7. Help uses the standard labels
+PASS  help exit-code labels
+== Still working (regression)
+PASS  --help                                                     exit=0
+PASS  --version                                                  exit=0
+PASS  banana                                                     exit=64
+PASS  no command                                                 exit=64
+PASS  health                                                     exit=0
+PASS  users create lab_a                                         exit=0
+PASS  users create lab_a labusers                                exit=0
+PASS  users lock lab_a --yes                                     exit=0
+PASS  backup / backup list / verify x                            exit=0
+PASS  restore x                                                  exit=0
+PASS  services status / restart cron                             exit=0
+PASS  logs rotate / security / report                            exit=0
+PASS  module exit code passed through (2)                        exit=2
+PASS  comments and blank lines OK                                exit=0
+PASS  value with spaces OK                                       exit=0
+PASS  repeat run gives same result                               exit=0
+
+RESULT: 34 passed, 0 failed
