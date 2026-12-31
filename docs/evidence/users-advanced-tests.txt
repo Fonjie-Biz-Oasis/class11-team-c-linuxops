@@ -1,0 +1,27 @@
+======================================
+LinuxOps Advanced User Management Tests
+======================================
+Test user: lab_auto_7889
+Test group: labusers
+
+2026-12-30 18:16:30 [OK] [users] Created user 'lab_auto_7889' in group 'labusers'
+[PASS] FR-006: Create test user
+[PASS] FR-006: Verify group membership
+2026-12-30 18:16:30 [WARN] [users] User 'lab_auto_7889' already exists
+[PASS] FR-008: Prevent duplicate user
+Sudo output: User lab_auto_7889 is not allowed to run sudo on linuxops-local.
+[PASS] FR-008: Prevent unauthorized sudo
+2026-12-30 18:16:30 [OK] [users] Locked and expired account 'lab_auto_7889'
+[PASS] FR-007: Lock user account
+2026-12-30 18:16:30 [INFO] [users] User 'lab_auto_7889' already locked
+[PASS] FR-007: Verify repeated locking
+[PASS] FR-009: Verify audit log
+
+======================================
+Advanced Test Summary
+======================================
+Passed: 7
+Failed: 0
+======================================
+Cleaning up test account: lab_auto_7889
+userdel: lab_auto_7889 mail spool (/var/mail/lab_auto_7889) not found

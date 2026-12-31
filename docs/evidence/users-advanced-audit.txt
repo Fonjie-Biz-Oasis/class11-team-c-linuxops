@@ -1,0 +1,3 @@
+2026-12-30 01:38:43 [OK] [users] Created user 'lab_test09' in group 'labusers'
+2026-12-30 01:41:29 [OK] [users] Locked and expired account 'lab_test09'
+2026-12-30 01:42:18 [INFO] [users] User 'lab_test09' already locked

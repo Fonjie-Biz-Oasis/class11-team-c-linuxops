@@ -1,0 +1,8 @@
+lab_frank L 2026-12-28 0 99999 7 -1
+Last password change					: Dec 28, 2026
+Password expires					: never
+Password inactive					: never
+Account expires						: Jan 02, 1970
+Minimum number of days between password change		: 0
+Maximum number of days between password change		: 99999
+Number of days of warning before password expires	: 7
