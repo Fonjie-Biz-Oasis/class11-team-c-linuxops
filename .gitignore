@@ -1,0 +1,2 @@
+TESTS/tmp/archives/*.gz
+TESTS/tmp/archive-test-logs/
