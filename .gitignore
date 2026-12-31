@@ -1,0 +1,10 @@
+# Secrets and keys
+*.pem
+*.key
+id_*
+.env
+# Things the tool creates while running
+*.tar.gz
+*.sha256
+*.log
+reports/
