@@ -1,0 +1,73 @@
+===== LinuxOps Security Tests =====
+Wed Dec 30 11:50:42 PM UTC 2026
+[PASS] Bash syntax validation
+[PASS] ShellCheck validation
+===== LinuxOps Security Audit =====
+[OK] No non-root UID 0 accounts found
+[INFO] Admin group: sudo
+[INFO] Members: ubuntu
+[INFO] Group wheel not found
+[INFO] Group admin not found
+[INFO] Known: approved lab admin (ubuntu)
+[OK] No world-writable paths in /tmp/tmp.160DkteM6C/audit
+===== Security Audit Summary =====
+[OK] All security checks passed
+2026-12-30 23:50:42+0000 [INFO] [security] Security audit passed
+[PASS] Safe directory
+===== LinuxOps Security Audit =====
+[OK] No non-root UID 0 accounts found
+[INFO] Admin group: sudo
+[INFO] Members: ubuntu
+[INFO] Group wheel not found
+[INFO] Group admin not found
+[INFO] Known: approved lab admin (ubuntu)
+[CRIT] World-writable paths found:
+/tmp/tmp.160DkteM6C/audit/insecure
+===== Security Audit Summary =====
+[CRIT] Security risks detected
+2026-12-30 23:50:42+0000 [ERROR] [security] Security risks detected
+[PASS] World-writable directory
+===== LinuxOps Security Audit =====
+[OK] No non-root UID 0 accounts found
+[INFO] Admin group: sudo
+[INFO] Members: ubuntu
+[INFO] Group wheel not found
+[INFO] Group admin not found
+[INFO] Known: approved lab admin (ubuntu)
+[UNKNOWN] Directory not found: /tmp/tmp.160DkteM6C/missing
+===== Security Audit Summary =====
+[UNKNOWN] Security audit incomplete
+2026-12-30 23:50:42+0000 [WARN] [security] Security audit incomplete
+[PASS] Missing directory
+===== LinuxOps Security Audit =====
+[OK] No non-root UID 0 accounts found
+[INFO] Admin group: sudo
+[INFO] Members: ubuntu
+[INFO] Group wheel not found
+[INFO] Group admin not found
+[INFO] Known: approved lab admin (ubuntu)
+[OK] No world-writable paths in /tmp/tmp.160DkteM6C/audit
+===== Security Audit Summary =====
+[OK] All security checks passed
+2026-12-30 23:50:42+0000 [INFO] [security] Security audit passed
+[PASS] Repeat-run first attempt
+===== LinuxOps Security Audit =====
+[OK] No non-root UID 0 accounts found
+[INFO] Admin group: sudo
+[INFO] Members: ubuntu
+[INFO] Group wheel not found
+[INFO] Group admin not found
+[INFO] Known: approved lab admin (ubuntu)
+[OK] No world-writable paths in /tmp/tmp.160DkteM6C/audit
+===== Security Audit Summary =====
+[OK] All security checks passed
+2026-12-30 23:50:42+0000 [INFO] [security] Security audit passed
+[PASS] Repeat-run second attempt
+[PASS] Permissions unchanged
+[PASS] Successful audit logging
+[PASS] Critical audit logging
+[PASS] Incomplete audit logging
+
+===== Test Summary =====
+Passed: 11
+Failed: 0
