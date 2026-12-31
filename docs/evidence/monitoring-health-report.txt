@@ -1,0 +1,20 @@
+=================================
+     LinuxOps Health Monitor
+=================================
+Hostname: linuxops-lab
+Date: Wed Dec 30 19:18:26 EST 2026
+CPU Usage: 0.56%
+Memory Usage: 10.39%
+Disk Usage: 1%
+--------------------------------
+Resource Health Status
+--------------------------------
+CPU Status: OK
+Memory Status: OK
+Disk Status: OK
+--------------------------------
+Recommended Actions
+--------------------------------
+CPU: No action required.
+Memory: No action required.
+Disk: No action required.

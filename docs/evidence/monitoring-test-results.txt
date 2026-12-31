@@ -1,0 +1,27 @@
+Running positive monitoring test...
+PASS: Valid health report generated
+Running negative monitoring tests...
+PASS: Missing configuration rejected
+PASS: Invalid CPU thresholds rejected
+PASS: Invalid memory thresholds rejected
+PASS: Invalid disk thresholds rejected
+All negative tests passed
+Running repeat-run monitoring tests...
+PASS: Monitoring execution 1
+PASS: Monitoring execution 2
+PASS: Configuration file remains unchanged
+PASS: Repeated executions generated valid reports
+All repeat-run tests passed
+Running deterministic threshold tests...
+PASS: Usage 0% -> OK
+PASS: Usage 50% -> OK
+PASS: Usage 79% -> OK
+PASS: Usage 79.9% -> OK
+PASS: Usage 80% -> WARNING
+PASS: Usage 85% -> WARNING
+PASS: Usage 89.9% -> WARNING
+PASS: Usage 90% -> CRITICAL
+PASS: Usage 95% -> CRITICAL
+PASS: Usage 100% -> CRITICAL
+All deterministic threshold tests passed
+All monitoring tests passed
