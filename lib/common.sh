@@ -3,12 +3,26 @@
 # lib/common.sh — shared helpers. This file is LOADED by other scripts, never run alone.
 
 # ---------- Exit codes: each number has ONE meaning ----------
-readonly EXIT_OK=0          # everything fine
-readonly EXIT_WARN=1        # works, but needs attention
-readonly EXIT_CRIT=2        # failed / emergency
-readonly EXIT_UNKNOWN=3     # could not check (e.g. no permission)
-readonly EXIT_USAGE=64      # the person typed the command wrong
-readonly EXIT_CONFIG=78     # settings file missing or broken
+readonly EXIT_OK=0          # OK       everything fine
+readonly EXIT_WARN=1        # WARN     works, but needs attention
+readonly EXIT_CRIT=2        # CRIT     failed / emergency
+readonly EXIT_UNKNOWN=3     # UNKNOWN  could not check (e.g. no permission)
+readonly EXIT_USAGE=64      # USAGE    the person typed the command wrong
+readonly EXIT_CONFIG=78     # CONFIG   settings file missing or broken
+
+# ---------- Status labels (FR-022): use ONLY these, everywhere ----------
+# Diary levels (log):     INFO  OK  WARN  ERROR
+# Check results (output): [OK]  [WARN]  [CRIT]  [UNKNOWN]   (match the exit codes above)
+
+# ---------- Settings the config file is allowed to set ----------
+# Anything else is refused with exit 78, so a config file can never overwrite
+# the exit codes, ASSUME_YES or other internal variables.
+# Module owners: when you need a new setting, add it HERE and in config/linuxops.conf.example.
+readonly CONFIG_KEYS="LOG_FILE LOG_ARCHIVE_DIR LOG_MAX_BYTES LOG_KEEP REPORT_DIR \
+CPU_WARN CPU_CRIT MEM_WARN MEM_CRIT DISK_WARN DISK_CRIT DISK_PATH \
+USER_PREFIX DEFAULT_USER_GROUP \
+BACKUP_SOURCE BACKUP_DEST RESTORE_DEST BACKUP_RETENTION_DAYS \
+ALLOWED_SERVICES AUDIT_DIRS"
 
 # ---------- The diary pen ----------
 # How to use:  log LEVEL MODULE "message"     LEVEL = INFO / OK / WARN / ERROR
@@ -26,9 +40,10 @@ log() {
     echo "$line"
   fi
 
-  # 2) Write it in the diary file. If we can't, complain but don't crash.
+  # 2) Write it in the diary file. If we can't, complain ONCE but don't crash.
+  #    The { } 2>/dev/null hides Bash's own error, so only our warning shows.
   if [[ -n "${LOG_FILE:-}" ]]; then
-    if ! echo "$line" >> "$LOG_FILE" 2>/dev/null; then
+    if ! { echo "$line" >> "$LOG_FILE"; } 2>/dev/null; then
       echo "${ts} [WARN] [common] Cannot write to log file: $LOG_FILE" >&2
     fi
   fi
@@ -46,13 +61,21 @@ die() {
 # Reads KEY=value lines. It never RUNS the file, so a bad file can't run commands.
 load_config() {
   local file="${LINUXOPS_CONFIG:-/etc/linuxops/linuxops.conf}"
-  [[ -r "$file" ]] || die "$EXIT_CONFIG" common "Config file not readable: $file"
+  [[ -f "$file" && -r "$file" ]] \
+    || die "$EXIT_CONFIG" common "Config file not readable (must be a readable file): $file"
 
-  local key value
-  while IFS='=' read -r key value || [[ -n "$key" ]]; do
-    [[ -z "$key" || "$key" == \#* ]] && continue          # skip empty lines and comments
+  local line key value n=0
+  while IFS= read -r line || [[ -n "$line" ]]; do
+    n=$((n + 1))
+    [[ -z "${line//[[:space:]]/}" || "$line" =~ ^[[:space:]]*# ]] && continue   # empty or comment
+    [[ "$line" == *=* ]] \
+      || die "$EXIT_CONFIG" common "Bad config line $n in $file (expected KEY=value): $line"
+    key="${line%%=*}"
+    value="${line#*=}"
     [[ "$key" =~ ^[A-Z_][A-Z0-9_]*$ ]] \
-      || die "$EXIT_CONFIG" common "Bad config key '$key' in $file"
+      || die "$EXIT_CONFIG" common "Bad config key '$key' on line $n in $file"
+    [[ " $CONFIG_KEYS " == *" $key "* ]] \
+      || die "$EXIT_CONFIG" common "Unknown or reserved config key '$key' on line $n in $file"
     printf -v "$key" '%s' "$value"                        # make a variable called $key
   done < "$file"
 
@@ -68,10 +91,12 @@ require_config() {
 }
 
 # Make sure settings are whole numbers.  Example:  require_int DISK_WARN
+# A missing setting is also refused with exit 78 (no need to call require_config first).
 require_int() {
   local k
   for k in "$@"; do
-    [[ "${!k}" =~ ^[0-9]+$ ]] || die "$EXIT_CONFIG" common "$k must be a number, got '${!k}'"
+    [[ "${!k:-}" =~ ^[0-9]+$ ]] \
+      || die "$EXIT_CONFIG" common "$k must be a whole number, got '${!k:-}'"
   done
 }
 
