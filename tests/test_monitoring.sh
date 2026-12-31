@@ -139,5 +139,42 @@ echo "PASS: Configuration file remains unchanged"
 echo "PASS: Repeated executions generated valid reports"
 echo "All repeat-run tests passed"
 
-echo "All monitoring tests passed"
 
+# Deterministic threshold tests
+echo "Running deterministic threshold tests..."
+
+# shellcheck source=modules/monitoring.sh
+source "$MONITOR"
+
+export LC_ALL=C
+
+expect_health_status() {
+    local usage="$1"
+    local expected="$2"
+    local actual
+
+    actual=$(classify_health "$usage" 80 90)
+
+    if [[ "$actual" != "$expected" ]]; then
+        echo "FAIL: Usage ${usage}%"
+        echo "Expected: $expected"
+        echo "Actual: $actual"
+        exit 1
+    fi
+
+    echo "PASS: Usage ${usage}% -> $actual"
+}
+
+expect_health_status 0 OK
+expect_health_status 50 OK
+expect_health_status 79 OK
+expect_health_status 79.9 OK
+expect_health_status 80 WARNING
+expect_health_status 85 WARNING
+expect_health_status 89.9 WARNING
+expect_health_status 90 CRITICAL
+expect_health_status 95 CRITICAL
+expect_health_status 100 CRITICAL
+
+echo "All deterministic threshold tests passed"
+echo "All monitoring tests passed"

@@ -133,7 +133,7 @@ bash -n tests/test_monitoring.sh
 
 ```bash
 shellcheck modules/monitoring.sh
-shellcheck tests/test_monitoring.sh
+shellcheck -x tests/test_monitoring.sh
 ```
 
 ### Automated tests
@@ -175,6 +175,73 @@ Exit code: 0
 ## Pending Integration
 
 - Shared configuration loader (Issue #11)
+- Shared logging and exit codes (Issue #12)
 - Shared test runner and helpers (Issue #24)
-- Deterministic health classification tests
 - Final integration with the main toolkit
+
+## Deterministic Threshold Testing
+
+The monitoring module supports independent function
+testing without automatically collecting system metrics.
+
+The classify_health function was tested using warning
+and critical thresholds of 80% and 90%.
+
+| Usage | Expected status | Result |
+|-------|-----------------|--------|
+| 0% | OK | PASS |
+| 50% | OK | PASS |
+| 79% | OK | PASS |
+| 79.9% | OK | PASS |
+| 80% | WARNING | PASS |
+| 85% | WARNING | PASS |
+| 89.9% | WARNING | PASS |
+| 90% | CRITICAL | PASS |
+| 95% | CRITICAL | PASS |
+| 100% | CRITICAL | PASS |
+
+Total: 10 passed, 0 failed.
+
+## System Resource Integrity Testing
+
+The monitoring module was executed three times.
+
+SHA-256 checksums were compared before and after
+execution for the following files:
+
+- /etc/passwd
+- /etc/group
+- /etc/fstab
+- /etc/hosts
+- Monitoring configuration file
+
+All checked files remained unchanged.
+
+This verification covers the selected files only
+and is not a comprehensive system integrity audit.
+
+## Test Evidence
+
+- [Automated test results](evidence/monitoring-test-results.txt)
+- [Static validation](evidence/monitoring-validation.txt)
+- [System integrity verification](evidence/monitoring-integrity.txt)
+- [Sample health report](evidence/monitoring-health-report.txt)
+
+## Local Validation Summary
+
+| Validation | Result |
+|------------|--------|
+| Bash syntax | PASS |
+| ShellCheck | PASS |
+| Positive tests | PASS |
+| Negative configuration tests | PASS |
+| Repeat-run tests | PASS |
+| Deterministic threshold tests | 10/10 PASS |
+| Selected system file integrity | PASS |
+| Health report generation | PASS |
+
+Local monitoring validation is complete.
+
+Shared configuration, shared logging, shared test
+runner integration and final team approval remain
+pending.

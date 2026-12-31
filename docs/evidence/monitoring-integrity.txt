@@ -1,0 +1,11 @@
+LinuxOps Monitoring - System Integrity Test
+Author: Abdoul
+Ticket: #8
+
+PASS: Checked system files remain unchanged
+Files verified:
+/etc/passwd
+/etc/group
+/etc/fstab
+/etc/hosts
+monitoring.conf

@@ -5,10 +5,6 @@
 # Ticket: #6
 # Description: Monitor CPU, memory, disk and hostname.
 
-set -euo pipefail
-
-export LC_ALL=C
-# Load monitoring configuration
 load_monitoring_config() {
     local config_file="${LINUXOPS_CONFIG:-}"
     local key value
@@ -29,8 +25,6 @@ load_monitoring_config() {
     done < "$config_file"
 }
 
-load_monitoring_config || exit 78
-# Validate monitoring thresholds
 validate_thresholds() {
     local resource="$1"
     local warning="$2"
@@ -49,15 +43,6 @@ validate_thresholds() {
     fi
 }
 
-validate_thresholds CPU \
-    "${CPU_WARNING:-}" "${CPU_CRITICAL:-}" || exit 78
-
-validate_thresholds MEMORY \
-    "${MEMORY_WARNING:-}" "${MEMORY_CRITICAL:-}" || exit 78
-
-validate_thresholds DISK \
-    "${DISK_WARNING:-}" "${DISK_CRITICAL:-}" || exit 78
-    # Classify resource health
 classify_health() {
     local usage="$1"
     local warning="$2"
@@ -77,14 +62,6 @@ classify_health() {
     '
 }
 
-echo "================================="
-echo "     LinuxOps Health Monitor"
-echo "================================="
-
-echo "Hostname: $(hostname)"
-echo "Date: $(date)"
-# CPU monitoring
-
 get_cpu_usage() {
     mpstat 1 3 | awk '
         /^Average:/ && $2 == "all" {
@@ -97,14 +74,6 @@ get_cpu_usage() {
     '
 }
 
-if cpu_usage=$(get_cpu_usage); then
-    echo "CPU Usage: ${cpu_usage}%"
-else
-    echo "ERROR: Unable to collect CPU usage" >&2
-    exit 1
-fi
-# Memory monitoring
-
 get_memory_usage() {
     free -m | awk '
         /^Mem:/ && $2 > 0 {
@@ -116,14 +85,6 @@ get_memory_usage() {
         }
     '
 }
-
-if memory_usage=$(get_memory_usage); then
-    echo "Memory Usage: ${memory_usage}%"
-else
-    echo "ERROR: Unable to collect memory usage" >&2
-    exit 1
-fi
-# Disk monitoring
 
 get_disk_usage() {
     local usage
@@ -142,30 +103,6 @@ get_disk_usage() {
     '
 }
 
-if disk_usage=$(get_disk_usage); then
-    echo "Disk Usage: ${disk_usage}%"
-else
-    echo "ERROR: Unable to collect disk usage" >&2
-    exit 1
-fi
-# Classify actual resource usage
-cpu_status=$(classify_health \
-    "$cpu_usage" "$CPU_WARNING" "$CPU_CRITICAL")
-
-memory_status=$(classify_health \
-    "$memory_usage" "$MEMORY_WARNING" "$MEMORY_CRITICAL")
-
-disk_status=$(classify_health \
-    "$disk_usage" "$DISK_WARNING" "$DISK_CRITICAL")
-
-# Display resource health status
-echo "--------------------------------"
-echo "Resource Health Status"
-echo "--------------------------------"
-echo "CPU Status: $cpu_status"
-echo "Memory Status: $memory_status"
-echo "Disk Status: $disk_status"
-# Display recommended actions
 recommend_action() {
     local resource="$1"
     local status="$2"
@@ -194,11 +131,77 @@ recommend_action() {
             ;;
     esac
 }
-# Display recommendations for each resource
-echo "--------------------------------"
-echo "Recommended Actions"
-echo "--------------------------------"
 
-recommend_action "CPU" "$cpu_status"
-recommend_action "Memory" "$memory_status"
-recommend_action "Disk" "$disk_status"
+main() {
+    set -euo pipefail
+    export LC_ALL=C
+
+    load_monitoring_config || exit 78
+
+    validate_thresholds CPU \
+        "${CPU_WARNING:-}" "${CPU_CRITICAL:-}" || exit 78
+
+    validate_thresholds MEMORY \
+        "${MEMORY_WARNING:-}" "${MEMORY_CRITICAL:-}" || exit 78
+
+    validate_thresholds DISK \
+        "${DISK_WARNING:-}" "${DISK_CRITICAL:-}" || exit 78
+
+    echo "================================="
+    echo "     LinuxOps Health Monitor"
+    echo "================================="
+
+    echo "Hostname: $(hostname)"
+    echo "Date: $(date)"
+
+    if cpu_usage=$(get_cpu_usage); then
+        echo "CPU Usage: ${cpu_usage}%"
+    else
+        echo "ERROR: Unable to collect CPU usage" >&2
+        exit 1
+    fi
+
+    if memory_usage=$(get_memory_usage); then
+        echo "Memory Usage: ${memory_usage}%"
+    else
+        echo "ERROR: Unable to collect memory usage" >&2
+        exit 1
+    fi
+
+    if disk_usage=$(get_disk_usage); then
+        echo "Disk Usage: ${disk_usage}%"
+    else
+        echo "ERROR: Unable to collect disk usage" >&2
+        exit 1
+    fi
+    # Classify actual resource usage
+    cpu_status=$(classify_health \
+        "$cpu_usage" "$CPU_WARNING" "$CPU_CRITICAL")
+
+    memory_status=$(classify_health \
+        "$memory_usage" "$MEMORY_WARNING" "$MEMORY_CRITICAL")
+
+    disk_status=$(classify_health \
+        "$disk_usage" "$DISK_WARNING" "$DISK_CRITICAL")
+
+    # Display resource health status
+    echo "--------------------------------"
+    echo "Resource Health Status"
+    echo "--------------------------------"
+    echo "CPU Status: $cpu_status"
+    echo "Memory Status: $memory_status"
+    echo "Disk Status: $disk_status"
+
+    echo "--------------------------------"
+    echo "Recommended Actions"
+    echo "--------------------------------"
+
+    recommend_action "CPU" "$cpu_status"
+    recommend_action "Memory" "$memory_status"
+    recommend_action "Disk" "$disk_status"
+
+}
+
+if [[ "${BASH_SOURCE[0]}" == "$0" ]]; then
+    main "$@"
+fi
