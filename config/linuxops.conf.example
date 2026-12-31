@@ -1,0 +1,34 @@
+# LinuxOps settings — format: KEY=value  (NO spaces around "=")
+# Comments must be on their own line.
+
+# --- Diary (logs) ---
+LOG_FILE=/var/log/linuxops/linuxops.log
+LOG_ARCHIVE_DIR=/var/log/linuxops/archive
+LOG_MAX_BYTES=1048576
+LOG_KEEP=5
+REPORT_DIR=/var/log/linuxops/reports
+
+# --- Health limits (percent) ---
+CPU_WARN=70
+CPU_CRIT=90
+MEM_WARN=75
+MEM_CRIT=90
+DISK_WARN=80
+DISK_CRIT=90
+DISK_PATH=/
+
+# --- Users ---
+USER_PREFIX=lab_
+DEFAULT_USER_GROUP=labusers
+
+# --- Backup ---
+BACKUP_SOURCE=/srv/linuxops-lab/appdata
+BACKUP_DEST=/srv/linuxops-lab/backups
+RESTORE_DEST=/srv/linuxops-lab/restore
+BACKUP_RETENTION_DAYS=7
+
+# --- Services the tool may touch (space-separated) ---
+ALLOWED_SERVICES=linuxops-demo cron
+
+# --- Folders the security check inspects ---
+AUDIT_DIRS=/srv/linuxops-lab
