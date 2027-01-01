@@ -15,8 +15,8 @@ logs_main() {
 }
 
 logs_rotate() {
-    require_config LOG_FILE LOG_ARCHIVE_DIR LOG_MAX_BYTES LOG_KEEP
-    require_int LOG_MAX_BYTES LOG_KEEP
+    require_config LOG_FILE LOG_ARCHIVE_DIR LOG_MAX_BYTES LOG_KEEP || return "$EXIT_CONFIG"
+    require_int LOG_MAX_BYTES LOG_KEEP || return "$EXIT_CONFIG"
 
     if [[ ! -f "$LOG_FILE" ]]; then
         log WARN logs "Log file does not exist: $LOG_FILE"
@@ -29,7 +29,8 @@ logs_rotate() {
         return "$EXIT_UNKNOWN"
     }
 
-    if (( size <= LOG_MAX_BYTES )); then
+    # Rotate when the log reaches or exceeds the configured limit.
+    if (( size < LOG_MAX_BYTES )); then
         log INFO logs "Log size is within the configured limit. No rotation needed."
         return "$EXIT_OK"
     fi
@@ -42,6 +43,13 @@ logs_rotate() {
     local timestamp archive
     timestamp="$(date '+%Y%m%d-%H%M%S')"
     archive="$LOG_ARCHIVE_DIR/$(basename -- "$LOG_FILE").${timestamp}.gz"
+
+    # Two rotations in the same second: add -1, -2 ... so nothing is overwritten.
+    local n=1 base="$archive"
+    while [[ -e "$archive" ]]; do
+        archive="${base%.gz}-$n.gz"
+        n=$((n + 1))
+    done
 
     if ! gzip -c -- "$LOG_FILE" > "$archive"; then
         rm -f -- "$archive"
@@ -56,6 +64,7 @@ logs_rotate() {
 
     log OK logs "Log rotated successfully: $archive"
 
+    # Retain only the newest LOG_KEEP archives.
     local archives_to_remove
     archives_to_remove=$(
         find "$LOG_ARCHIVE_DIR" -maxdepth 1 -type f \
